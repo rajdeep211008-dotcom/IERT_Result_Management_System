@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result Management System - I.E.R.T</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Student Performance Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        primary: '#1e3a8a',
+                        secondary: '#0284c7',
+                        accent: '#f59e0b',
+                        dark: '#0f172a',
+                        light: '#f8fafc'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+
+        :root { --line: #e2e8f0; --brand: #1e3a8a; }
+        body { font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; background: #f4f6fb; }
+
+        /* Buttons: one family, five colours, two sizes */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.25rem; padding: 0 1rem;
+               border-radius: .5rem; border: 1px solid transparent; font-size: .875rem; font-weight: 500; line-height: 1;
+               white-space: nowrap; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+        .btn:focus-visible, .act:focus-visible, .icon-btn:focus-visible, .nav-btn:focus-visible { outline: 2px solid #0284c7; outline-offset: 2px; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+        .btn-sm { height: 2rem; padding: 0 .75rem; font-size: .8125rem; }
+        .btn-lg { height: 2.75rem; font-size: .9375rem; font-weight: 600; }
+        .btn-primary { background: #1e3a8a; color: #fff; }   .btn-primary:hover:not(:disabled) { background: #172e6e; }
+        .btn-success { background: #047857; color: #fff; }   .btn-success:hover:not(:disabled) { background: #065f46; }
+        .btn-warn    { background: #b45309; color: #fff; }   .btn-warn:hover:not(:disabled)    { background: #92400e; }
+        .btn-danger  { background: #b91c1c; color: #fff; }   .btn-danger:hover:not(:disabled)  { background: #991b1b; }
+        .btn-dark    { background: #1e293b; color: #fff; }   .btn-dark:hover:not(:disabled)    { background: #0f172a; }
+        .btn-ghost   { background: #fff; color: #334155; border-color: #cbd5e1; } .btn-ghost:hover:not(:disabled) { background: #f1f5f9; }
+
+        /* Small actions inside table rows */
+        .act-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .375rem; }
+        .act { display: inline-flex; align-items: center; gap: .3rem; height: 1.75rem; padding: 0 .6rem; border-radius: .375rem;
+               border: 1px solid; font-size: .75rem; font-weight: 600; background: #fff; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+        .act-ok     { color: #047857; border-color: #a7f3d0; } .act-ok:hover     { background: #ecfdf5; }
+        .act-warn   { color: #b45309; border-color: #fcd34d; } .act-warn:hover   { background: #fffbeb; }
+        .act-info   { color: #1e3a8a; border-color: #bfdbfe; } .act-info:hover   { background: #eff6ff; }
+        .act-danger { color: #b91c1c; border-color: #fecaca; } .act-danger:hover { background: #fef2f2; }
+        .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: .5rem;
+                    border: 1px solid var(--line); background: #fff; color: #64748b; cursor: pointer; transition: all .15s; }
+        .icon-btn:hover { background: #f1f5f9; color: #0f172a; }
+        .icon-edit:hover { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+        .icon-del:hover  { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+
+        /* Inputs and toolbars */
+        .ctl { height: 2.25rem; border: 1px solid #cbd5e1; border-radius: .5rem; padding: 0 .75rem; font-size: .875rem; background: #fff; color: #0f172a; }
+        .ctl-lg { height: 2.6rem; }
+        textarea.ctl { height: auto; padding: .5rem .75rem; }
+        .ctl:focus { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30, 58, 138, .15); }
+        .ctl:disabled { background: #f1f5f9; color: #94a3b8; }
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
+                   background: #fff; border: 1px solid var(--line); border-radius: .75rem; padding: .75rem 1rem; }
+        .toolbar-start { justify-content: flex-start; }
+        .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+        /* Sidebar */
+        .nav-btn { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .5rem .75rem; border-radius: .5rem; text-align: left;
+                   font-size: .875rem; font-weight: 500; color: #475569; transition: background-color .15s; }
+        .nav-btn:hover { background: #f1f5f9; }
+        .nav-btn.nav-active, .nav-btn.nav-active:hover { background: #1e3a8a; color: #fff; }
+        .nav-group { padding: .85rem .75rem .3rem; font-size: .75rem; font-weight: 600; color: #94a3b8; }
+
+        /* Tables */
+        table thead th { font-weight: 600; font-size: .8125rem; color: #475569; }
+        table tbody tr { transition: background-color .1s; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .shadow-lg, .shadow-md, .shadow-sm { box-shadow: none !important; }
+            .border { border-color: #cbd5e1 !important; }
+        }
+        .print-only { display: block; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Header -->
+    <header class="bg-primary text-white no-print border-b-4 border-accent">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-graduation-cap text-3xl text-accent"></i>
+                <div>
+                    <h1 class="font-bold text-xl leading-tight">Institute of Engineering and Rural Technology</h1>
+                    <p class="text-xs text-slate-300">Result Management System</p>
+                </div>
+            </div>
+            <div id="header-user-info" class="hidden flex items-center gap-4">
+                <span id="user-display-name" class="text-sm font-medium"></span>
+                <button onclick="manualRefresh()" class="btn btn-sm btn-ghost" title="Reload the latest data from the server"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <button onclick="logout()" class="btn btn-danger btn-sm">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+
+        <!-- LOGIN SELECTION / PORTAL SWITCHER -->
+        <div id="view-login" class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-xl border border-slate-100 mt-10">
+            <div class="p-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800">Welcome to Portal</h2>
+                    <p class="text-slate-500 text-sm mt-1">Select your access type to continue</p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-slate-200 mb-6">
+                    <button id="tab-btn-student" onclick="switchLoginTab('student')" class="flex-1 py-3 text-center font-medium border-b-2 border-primary text-primary transition">
+                        <i class="fa-solid fa-user-graduate mr-2"></i> Student Portal
+                    </button>
+                    <button id="tab-btn-admin" onclick="switchLoginTab('admin')" class="flex-1 py-3 text-center font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+                        <i class="fa-solid fa-user-shield mr-2"></i> Admin Portal
+                    </button>
+                </div>
+
+                <!-- Student Login Form -->
+                <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Roll Number / Enrollment No</label>
+                        <input type="text" id="login-roll" required placeholder="e.g., IERT2023001" class="ctl ctl-lg w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label>
+                        <input type="date" id="login-dob" required class="ctl ctl-lg w-full">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-full">
+                        View Results <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </form>
+
+                <!-- Admin Login Form -->
+                <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                        <input type="text" id="login-username" required placeholder="Admin username" class="ctl ctl-lg w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase">Password</label>
+                        </div>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="ctl ctl-lg w-full">
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-lg w-full">
+                        Admin Login <i class="fa-solid fa-lock ml-1"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STUDENT DASHBOARD -->
+        <div id="view-student" class="hidden space-y-6">
+            <!-- Student Header & Tab Navigation -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 no-print">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-blue-100 text-primary rounded-full flex items-center justify-center font-bold text-xl" id="st-avatar">
+                        S
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold" id="st-header-name">Student Name</h2>
+                        <p class="text-xs text-slate-500"><span id="st-header-roll">---</span> | <span id="st-header-dept">---</span> | Session <span id="st-header-session">---</span> <span id="st-header-status" class="ml-1"></span></p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Tabs (Results vs Analytics) -->
+                <div class="flex gap-2 border-b md:border-b-0 border-slate-200">
+                    <button id="st-tab-results" onclick="switchStudentSubTab('results')" class="px-4 py-2 font-medium text-sm border-b-2 border-primary text-primary">
+                        <i class="fa-solid fa-file-invoice mr-1"></i> Marksheets
+                    </button>
+                    <button id="st-tab-analytics" onclick="switchStudentSubTab('analytics')" class="px-4 py-2 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+                        <i class="fa-solid fa-chart-line mr-1"></i> Performance Analytics
+                    </button>
+                    <button id="st-tab-transcript" onclick="switchStudentSubTab('transcript')" class="px-4 py-2 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+                        <i class="fa-solid fa-scroll mr-1"></i> Transcript
+                    </button>
+                </div>
+
+                <div id="st-result-selector-container" class="flex items-center gap-2">
+                    <label class="text-xs font-medium text-slate-600">Semester:</label>
+                    <select id="st-sem-select" onchange="renderStudentResult()" class="border border-slate-300 rounded px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary">
+                    </select>
+                    <button onclick="window.print()" class="btn btn-ghost btn-sm">
+                        <i class="fa-solid fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: RESULT MARKSHEET SECTION -->
+            <div id="st-section-results" class="space-y-6">
+                <div id="printable-mark-sheet" class="bg-white p-8 rounded-xl shadow-md border border-slate-200">
+                    <!-- Print Header -->
+                    <div class="text-center pb-6 border-b border-slate-200 mb-6">
+                        <h2 class="text-2xl font-bold text-slate-900 uppercase tracking-wide">Institute of Engineering and Rural Technology</h2>
+                        <p class="text-sm text-slate-600">Prayagraj, Uttar Pradesh - 211002</p>
+                        <h3 class="text-lg font-semibold text-primary mt-2 uppercase tracking-wider underline">Academic Grade Card</h3>
+                    </div>
+
+                    <!-- Extended Student Info Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <div><span class="text-slate-500 block text-xs uppercase">Roll Number</span><strong id="card-roll" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Student Name</span><strong id="card-name" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Father's Name</span><strong id="card-father" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Date of Birth</span><strong id="card-dob" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Gender</span><strong id="card-gender" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Course</span><strong id="card-course" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Department</span><strong id="card-dept" class="text-slate-800">---</strong></div>
+                        <div><span class="text-slate-500 block text-xs uppercase">Semester</span><strong id="card-sem" class="text-slate-800">---</strong></div>
+                    </div>
+
+                    <!-- Marks Table (ADDED BACK SUBJECT COLUMN HEADER) -->
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border-collapse border border-slate-300 text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700">
+                                    <th class="border border-slate-300 px-3 py-2">Code</th>
+                                    <th class="border border-slate-300 px-3 py-2">Subject Name</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">Type</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">Credits</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">Internal</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">External</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">Total</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">Grade</th>
+                                    <th class="border border-slate-300 px-3 py-2 text-center">Back Subject</th>
+                                </tr>
+                            </thead>
+                            <tbody id="card-marks-body">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p id="card-legend" class="text-xs text-slate-500 -mt-3 mb-4"></p>
+
+                    <!-- Summary & SGPA Block -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-50 p-4 rounded-lg border border-slate-200 gap-4">
+                        <div class="text-xs text-slate-500 space-y-1">
+                            <p><strong>Result Status:</strong> <span id="card-status" class="font-bold">---</span></p>
+                            <p><strong>Date of Declaration:</strong> <span id="card-date">---</span></p>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 block uppercase">Total Marks</span>
+                                <span id="card-total-marks" class="text-lg font-bold text-slate-800">0 / 0</span>
+                            </div>
+                            <div class="text-right pl-6 border-l border-slate-300">
+                                <span class="text-xs text-slate-500 block uppercase">Semester SGPA</span>
+                                <span id="card-sgpa" class="text-2xl font-black text-primary">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Signatures (For Print) -->
+                    <div class="mt-12 pt-8 flex justify-between items-end text-xs text-slate-500 print-only">
+                        <div class="text-center">
+                            <div class="w-32 border-b border-slate-400 mb-1"></div>
+                            <p>Prepared By</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-32 border-b border-slate-400 mb-1"></div>
+                            <p>Checked By</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-32 border-b border-slate-400 mb-1"></div>
+                            <p>Controller of Examinations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PERFORMANCE ANALYTICS SECTION -->
+            <div id="st-section-analytics" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500">Overall CGPA</span>
+                        <h3 id="analytics-cgpa" class="text-3xl font-extrabold text-primary mt-2">0.00</h3>
+                        <p class="text-xs text-slate-400 mt-1">Calculated across all available semesters</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500">Highest SGPA</span>
+                        <h3 id="analytics-highest-sgpa" class="text-3xl font-extrabold text-emerald-600 mt-2">0.00</h3>
+                        <p id="analytics-highest-sem" class="text-xs text-slate-400 mt-1">Best performing semester</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500">Semesters Evaluated</span>
+                        <h3 id="analytics-sems-count" class="text-3xl font-extrabold text-amber-600 mt-2">0</h3>
+                        <p class="text-xs text-slate-400 mt-1">Total academic terms recorded</p>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-secondary"></i> SGPA Progression Trend
+                        </h3>
+                        <div class="relative h-64">
+                            <canvas id="chart-sgpa-progression"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-code-compare text-amber-500"></i> Semester Comparison
+                            </h3>
+                            <div class="flex gap-2">
+                                <select id="compare-sem-1" onchange="updateSemesterComparisonChart()" class="border border-slate-300 rounded px-2 py-1 text-xs">
+                                </select>
+                                <span class="text-xs text-slate-400 self-center">vs</span>
+                                <select id="compare-sem-2" onchange="updateSemesterComparisonChart()" class="border border-slate-300 rounded px-2 py-1 text-xs">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="relative h-64">
+                            <canvas id="chart-sem-comparison"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: TRANSCRIPT SECTION -->
+            <div id="st-section-transcript" class="hidden space-y-6">
+                <div class="bg-white p-8 rounded-xl shadow-md border border-slate-200">
+                    <div class="flex justify-end mb-4 no-print">
+                        <button onclick="window.print()" class="btn btn-ghost btn-sm">
+                            <i class="fa-solid fa-print"></i> Print Transcript
+                        </button>
+                    </div>
+                    <div id="transcript-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="view-admin" class="hidden flex-col md:flex-row gap-6">
+            <!-- Sidebar -->
+            <aside class="w-full md:w-64 bg-white p-4 rounded-xl shadow-sm border border-slate-200 shrink-0 self-start">
+                <div class="font-semibold text-slate-500 px-3 py-2 border-b border-slate-100 text-sm">
+                    Admin Menu
+                </div>
+                <nav class="mt-4 space-y-1">
+                    <button onclick="switchAdminTab('dashboard')" id="admin-nav-dashboard" class="nav-btn nav-active">
+                        <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
+                    </button>
+                    <div class="nav-group">Records</div>
+                    <button onclick="switchAdminTab('students')" id="admin-nav-students" class="nav-btn">
+                        <i class="fa-solid fa-user-graduate w-5"></i> Students
+                    </button>
+                    <button onclick="switchAdminTab('departments')" id="admin-nav-departments" class="nav-btn">
+                        <i class="fa-solid fa-building-columns w-5"></i> Departments
+                    </button>
+                    <button onclick="switchAdminTab('subjects')" id="admin-nav-subjects" class="nav-btn">
+                        <i class="fa-solid fa-book w-5"></i> Subjects
+                    </button>
+                    <div class="nav-group">Results</div>
+                    <button onclick="switchAdminTab('results')" id="admin-nav-results" class="nav-btn">
+                        <i class="fa-solid fa-square-poll-vertical w-5"></i> Result Entry
+                    </button>
+                    <button onclick="switchAdminTab('verify')" id="admin-nav-verify" class="nav-btn">
+                        <i class="fa-solid fa-clipboard-check w-5"></i> Verify &amp; Publish
+                    </button>
+                    <button onclick="switchAdminTab('reexam')" id="admin-nav-reexam" class="nav-btn">
+                        <i class="fa-solid fa-rotate-left w-5"></i> Backlogs &amp; Re-exams
+                    </button>
+                    <button onclick="switchAdminTab('corrections')" id="admin-nav-corrections" class="nav-btn">
+                        <i class="fa-solid fa-pen-ruler w-5"></i> Corrections
+                    </button>
+                    <button onclick="switchAdminTab('yearback')" id="admin-nav-yearback" class="nav-btn">
+                        <i class="fa-solid fa-triangle-exclamation w-5"></i> Year Back
+                    </button>
+                    <div class="nav-group">Administration</div>
+                    <button onclick="switchAdminTab('admins')" id="admin-nav-admins" data-perm="manageAdmins" class="nav-btn">
+                        <i class="fa-solid fa-users-gear w-5"></i> Admin Management
+                    </button>
+                    <button onclick="switchAdminTab('logs')" id="admin-nav-logs" class="nav-btn">
+                        <i class="fa-solid fa-list-check w-5"></i> Audit Logs
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <div class="flex-grow space-y-6">
+
+                <!-- TAB: DASHBOARD -->
+                <div id="admin-tab-dashboard" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-blue-50 text-primary rounded-lg"><i class="fa-solid fa-user-graduate text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Total Students</p>
+                                <h3 id="stat-students" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-building-columns text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Departments</p>
+                                <h3 id="stat-depts" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-book text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Subjects</p>
+                                <h3 id="stat-subjects" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-purple-50 text-purple-600 rounded-lg"><i class="fa-solid fa-file-lines text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Declared Results</p>
+                                <h3 id="stat-results" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-amber-50 text-amber-600 rounded-lg"><i class="fa-solid fa-pen text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Drafts to verify</p>
+                                <h3 id="stat-drafts" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-blue-50 text-blue-600 rounded-lg"><i class="fa-solid fa-clipboard-check text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Verified, awaiting publish</p>
+                                <h3 id="stat-verified" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-purple-50 text-purple-600 rounded-lg"><i class="fa-solid fa-pen-ruler text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Pending corrections</p>
+                                <h3 id="stat-corrections" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                            <div class="p-3 bg-red-50 text-red-600 rounded-lg"><i class="fa-solid fa-rotate-left text-2xl"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-semibold">Open backlogs</p>
+                                <h3 id="stat-backlogs" class="text-2xl font-bold text-slate-800">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DEPARTMENT & SUBJECT WISE PASS/FAIL ANALYTICS BOARD (published results only) -->
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 flex items-center gap-2 text-lg">
+                                    <i class="fa-solid fa-chart-column text-primary"></i> Department & Subject Pass/Fail Analytics
+                                </h3>
+                                <p class="text-xs text-slate-500">Published results only. Latest best attempt per student counts. &lt; 33 marks, AB and UFM = Fail; WH is reported separately.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                                <input type="text" id="q-analytics" oninput="tableSearch('analytics', this.value)" placeholder="Search subject / dept..." class="w-full sm:w-64 ctl">
+                                <select id="admin-analytics-dept" onchange="renderAdminPassFailAnalytics()" class="border border-slate-300 rounded px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary">
+                                    <option value="ALL">All Departments</option>
+                                </select>
+                                <select id="admin-analytics-sem" onchange="renderAdminPassFailAnalytics()" class="border border-slate-300 rounded px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary">
+                                    <option value="ALL">All Semesters</option>
+                                    <option value="1">Sem 1</option>
+                                    <option value="2">Sem 2</option>
+                                    <option value="3">Sem 3</option>
+                                    <option value="4">Sem 4</option>
+                                    <option value="5">Sem 5</option>
+                                    <option value="6">Sem 6</option>
+                                    <option value="7">Sem 7</option>
+                                    <option value="8">Sem 8</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Summary Cards for Selected Analytics Filter -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                                <span class="text-xs font-semibold text-slate-500">Evaluations Recorded</span>
+                                <h4 id="analytics-total-evals" class="text-xl font-bold text-slate-800 mt-1">0</h4>
+                            </div>
+                            <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200 text-center">
+                                <span class="text-xs font-semibold text-emerald-700 uppercase">Total Passed</span>
+                                <h4 id="analytics-total-passed" class="text-xl font-bold text-emerald-700 mt-1">0</h4>
+                            </div>
+                            <div class="bg-red-50 p-3 rounded-lg border border-red-200 text-center">
+                                <span class="text-xs font-semibold text-red-700 uppercase">Total Failed / Backs</span>
+                                <h4 id="analytics-total-failed" class="text-xl font-bold text-red-700 mt-1">0</h4>
+                            </div>
+                        </div>
+
+                        <!-- Department/Subject Pass-Fail Breakdown Table -->
+                        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-analytics" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-100 text-slate-700 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="dept" onclick="tableSort('analytics','dept')">Dept<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="subject" onclick="tableSort('analytics','subject')">Subject Code &amp; Name<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="sem" onclick="tableSort('analytics','sem')">Sem<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="evaluated" onclick="tableSort('analytics','evaluated')">Evaluated<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="passed" onclick="tableSort('analytics','passed')">Passed<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="failed" onclick="tableSort('analytics','failed')">Failed<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="special" onclick="tableSort('analytics','special')">AB / WH / UFM<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="pct" onclick="tableSort('analytics','pct')">Pass %<span class="sort-ind text-primary"></span></th></tr></thead>
+                            <tbody id="table-admin-analytics" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-analytics"></div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- TAB: STUDENTS -->
+                <div id="admin-tab-students" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                            <input type="text" id="q-students" oninput="tableSearch('students', this.value)" placeholder="Search name, roll, father..." class="w-full sm:w-64 ctl">
+                            <select id="f-students-dept" onchange="tableFilter('students','dept', this.value)" class="ctl "><option value="">All Departments</option></select>
+                            <select id="f-students-status" onchange="tableFilter('students','status', this.value)" class="ctl "><option value="">All Statuses</option><option value="Active">Active</option><option value="Graduated">Graduated</option><option value="Detained">Detained</option><option value="Dropped">Dropped</option></select>
+                        </div>
+                        <div class="flex gap-2 w-full lg:w-auto">
+                            <button onclick="openModal('modal-add-student')" data-perm="manageStudents" class="btn btn-primary flex-1 lg:flex-initial"><i class="fa-solid fa-plus"></i> Add Student</button>
+                            <button onclick="openModal('modal-bulk-upload')" data-perm="enterMarks" class="btn btn-success flex-1 lg:flex-initial"><i class="fa-solid fa-file-csv"></i> Upload Data in Bulk</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-students" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="roll" onclick="tableSort('students','roll')">Roll No<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('students','name')">Name<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="father" onclick="tableSort('students','father')">Father's Name<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="dob" onclick="tableSort('students','dob')">DOB<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="course" onclick="tableSort('students','course')">Course<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="dept" onclick="tableSort('students','dept')">Department<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="session" onclick="tableSort('students','session')">Session<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="status" onclick="tableSort('students','status')">Status<span class="sort-ind text-primary"></span></th><th class="p-3 text-right">Actions</th></tr></thead>
+                            <tbody id="table-admin-students" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-students"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: DEPARTMENTS -->
+                <div id="admin-tab-departments" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div class="flex flex-wrap items-center gap-3"><h3 class="font-bold text-slate-800">Departments List</h3><input type="text" id="q-depts" oninput="tableSearch('depts', this.value)" placeholder="Search code or name..." class="w-full sm:w-64 ctl"></div>
+                        <button onclick="openModal('modal-add-dept')" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Dept</button>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-depts" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="code" onclick="tableSort('depts','code')">Code<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('depts','name')">Department Name<span class="sort-ind text-primary"></span></th><th class="p-3 text-right">Actions</th></tr></thead>
+                            <tbody id="table-admin-depts" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-depts"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: SUBJECTS -->
+                <div id="admin-tab-subjects" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+                            <input type="text" id="q-subjects" oninput="tableSearch('subjects', this.value)" placeholder="Search code, name..." class="w-full sm:w-64 ctl">
+                            <select id="f-subjects-dept" onchange="tableFilter('subjects','dept', this.value)" class="ctl "><option value="">All Departments</option></select>
+                            <select id="f-subjects-sem" onchange="tableFilter('subjects','sem', this.value)" class="ctl "><option value="">All Semesters</option><option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option><option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option><option value="7">Sem 7</option><option value="8">Sem 8</option></select>
+                            <select id="f-subjects-type" onchange="tableFilter('subjects','type', this.value)" class="ctl"><option value="">All Types</option><option value="Theory">Theory</option><option value="Practical">Practical</option></select>
+                        </div>
+                        <div class="flex gap-2 w-full lg:w-auto">
+                            <button onclick="openModal('modal-add-subject')" data-perm="manageSubjects" class="btn btn-primary flex-1 lg:flex-initial"><i class="fa-solid fa-plus"></i> Add Subject</button>
+                            <button onclick="openModal('modal-bulk-subject-upload')" data-perm="manageSubjects" class="btn btn-success flex-1 lg:flex-initial"><i class="fa-solid fa-file-csv"></i> Upload Data in Bulk</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-subjects" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="code" onclick="tableSort('subjects','code')">Subject Code<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('subjects','name')">Subject Name<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="dept" onclick="tableSort('subjects','dept')">Dept<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="type" onclick="tableSort('subjects','type')">Type<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="sem" onclick="tableSort('subjects','sem')">Sem<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="credits" onclick="tableSort('subjects','credits')">Credits<span class="sort-ind text-primary"></span></th><th class="p-3 text-right">Actions</th></tr></thead>
+                            <tbody id="table-admin-subjects" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-subjects"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: RESULT ENTRY (saves DRAFTS) -->
+                <div id="admin-tab-results" class="hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800">Enter / Update Student Marks</h3>
+                                <p class="text-xs text-slate-500 mt-1">Workflow: <span class="font-semibold text-amber-700">Draft</span> &rarr; <span class="font-semibold text-blue-700">Verified</span> (a different admin) &rarr; <span class="font-semibold text-emerald-700">Published &amp; locked</span> (Super Admin). Students see only published results.</p>
+                            </div>
+                            <div class="toolbar-group">
+                                <button onclick="openModal('modal-bulk-upload')" class="btn btn-success"><i class="fa-solid fa-file-csv"></i> Bulk Upload Result Data</button>
+                                <button onclick="openModal('modal-single-result')" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Single Result</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Search Student by Roll No</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="entry-search-roll" placeholder="Enter Roll Number..." class="ctl w-full">
+                                    <button type="button" onclick="searchStudentByRoll()" class="btn btn-primary">Search</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Select Semester</label>
+                                <select id="entry-sem-select" onchange="loadResultEntrySubjects()" class="ctl w-full">
+                                    <option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option><option value="7">Semester 7</option><option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Exam Attempt</label>
+                                <select id="entry-attempt-select" onchange="loadResultEntrySubjects()" class="ctl w-full">
+                                    <option value="1">Attempt 1 (Regular)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="search-student-info" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-slate-700 font-medium"></div>
+                    </div>
+
+                    <div id="result-entry-form-container" class="bg-white p-5 rounded-xl border border-slate-200 hidden">
+                        <form id="form-save-marks" onsubmit="saveMarksEntry(event)">
+                            <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-sm mb-4">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 border-b">
+                                        <th class="p-2">Subject Code</th><th class="p-2">Subject Name</th><th class="p-2">Max Int</th><th class="p-2">Int Marks</th>
+                                        <th class="p-2">Max Ext</th><th class="p-2">Ext Marks</th><th class="p-2">Special Code</th><th class="p-2">Status</th><th class="p-2"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="entry-marks-tbody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3"><strong>AB</strong> = Absent, <strong>WH</strong> = Withheld, <strong>UFM</strong> = Unfair Means. Choosing a code replaces the marks. Rows left empty are skipped. Published rows are locked.</p>
+                            <div class="flex justify-end">
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk mr-1"></i> Save as Draft</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB: VERIFY & PUBLISH -->
+                <div id="admin-tab-verify" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Verify &amp; Publish Results</h3>
+                            <p class="text-xs text-slate-500">You cannot verify marks you entered yourself. Only a Super Admin can publish. Published rows are locked.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs text-slate-500"><strong id="sel-count">0</strong> selected</span>
+                            <button onclick="verifySelected()" data-perm="verifyMarks" class="btn btn-success"><i class="fa-solid fa-check"></i> Verify selected</button>
+                            <button onclick="publishSelected()" data-perm="publishResults" class="btn btn-primary"><i class="fa-solid fa-bullhorn"></i> Publish selected</button>
+                        </div>
+                    </div>
+                    <div class="toolbar toolbar-start">
+                        <input type="text" id="q-results" oninput="tableSearch('results', this.value)" placeholder="Search roll, name, subject, admin..." class="w-full sm:w-64 ctl">
+                        <select id="f-verify-dept" onchange="tableFilter('results','dept', this.value)" class="ctl "><option value="">All Departments</option></select>
+                        <select id="f-verify-sem" onchange="tableFilter('results','sem', this.value)" class="ctl "><option value="">All Semesters</option><option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option><option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option><option value="7">Sem 7</option><option value="8">Sem 8</option></select>
+                        <select id="f-verify-status" onchange="tableFilter('results','status', this.value)" class="ctl "><option value="">All Statuses</option><option value="Draft">Draft</option><option value="Verified">Verified</option><option value="Published">Published</option></select>
+                        <select id="f-verify-code" onchange="tableFilter('results','code', this.value)" class="ctl "><option value="">All Marks / Codes</option><option value="NUM">Numeric marks</option><option value="AB">AB - Absent</option><option value="WH">WH - Withheld</option><option value="UFM">UFM - Unfair means</option></select>
+                        <select id="f-verify-attempt" onchange="tableFilter('results','attempt', this.value)" class="ctl "><option value="">All Attempts</option><option value="1">Regular (1)</option><option value="2">Re-exams (2+)</option></select>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-results" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-2 w-8"><input type="checkbox" id="chk-all-results" title="Select all filtered Draft / Verified rows" onchange="toggleAllResults(this.checked)"></th><th class="p-2 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="roll" onclick="tableSort('results','roll')">Roll No<span class="sort-ind text-primary"></span></th><th class="p-2 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('results','name')">Student<span class="sort-ind text-primary"></span></th><th class="p-2 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="subject" onclick="tableSort('results','subject')">Subject<span class="sort-ind text-primary"></span></th><th class="p-2 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="attempt" onclick="tableSort('results','attempt')">Att.<span class="sort-ind text-primary"></span></th><th class="p-2 text-center">Int</th><th class="p-2 text-center">Ext</th><th class="p-2 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="total" onclick="tableSort('results','total')">Total / Code<span class="sort-ind text-primary"></span></th><th class="p-2 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="status" onclick="tableSort('results','status')">Status<span class="sort-ind text-primary"></span></th><th class="p-2 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="by" onclick="tableSort('results','by')">Entered / Verified<span class="sort-ind text-primary"></span></th><th class="p-2 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="published" onclick="tableSort('results','published')">Published<span class="sort-ind text-primary"></span></th><th class="p-2 text-right">Actions</th></tr></thead>
+                            <tbody id="table-admin-verify" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-results"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: BACKLOGS & RE-EXAMS -->
+                <div id="admin-tab-reexam" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Backlogs &amp; Re-exam Registrations</h3>
+                            <p class="text-xs text-slate-500">Register a failed subject for a re-exam, then enter the new marks as the next attempt. The original attempt is kept.</p>
+                        </div>
+                        <div class="flex gap-1 border-b border-slate-200">
+                            <button id="reexam-btn-backlogs" onclick="switchReexamView('backlogs')" class="px-4 py-2 text-sm font-medium border-b-2 border-primary text-primary">Open Backlogs</button>
+                            <button id="reexam-btn-registrations" onclick="switchReexamView('registrations')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-slate-500">Registrations</button>
+                        </div>
+                    </div>
+                    <div id="reexam-section-backlogs" class="space-y-4">
+                        <div class="toolbar toolbar-start">
+                            <input type="text" id="q-backlogs" oninput="tableSearch('backlogs', this.value)" placeholder="Search roll, name, subject..." class="w-full sm:w-64 ctl">
+                            <select id="f-backlogs-dept" onchange="tableFilter('backlogs','dept', this.value)" class="ctl "><option value="">All Departments</option></select>
+                            <select id="f-backlogs-sem" onchange="tableFilter('backlogs','sem', this.value)" class="ctl "><option value="">All Semesters</option><option value="1">Sem 1</option><option value="2">Sem 2</option><option value="3">Sem 3</option><option value="4">Sem 4</option><option value="5">Sem 5</option><option value="6">Sem 6</option><option value="7">Sem 7</option><option value="8">Sem 8</option></select>
+                            <select id="f-backlogs-reg" onchange="tableFilter('backlogs','reg', this.value)" class="ctl "><option value="">All Registration States</option><option value="none">Not registered</option><option value="registered">Registered</option><option value="progress">Attempt in progress</option></select>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-backlogs" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="roll" onclick="tableSort('backlogs','roll')">Roll No<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('backlogs','name')">Student<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="sem" onclick="tableSort('backlogs','sem')">Sem<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="subject" onclick="tableSort('backlogs','subject')">Failed Subject<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="marks" onclick="tableSort('backlogs','marks')">Current Result<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="attempts" onclick="tableSort('backlogs','attempts')">Attempts<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="reg" onclick="tableSort('backlogs','reg')">Re-exam<span class="sort-ind text-primary"></span></th><th class="p-3">Note</th><th class="p-3 text-right">Action</th></tr></thead>
+                            <tbody id="table-admin-backlogs" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-backlogs"></div>
+                    </div>
+                    </div>
+                    <div id="reexam-section-registrations" class="hidden space-y-4">
+                        <div class="toolbar toolbar-start">
+                            <input type="text" id="q-reexams" oninput="tableSearch('reexams', this.value)" placeholder="Search roll, name, subject..." class="w-full sm:w-64 ctl">
+                            <select id="f-reexams-dept" onchange="tableFilter('reexams','dept', this.value)" class="ctl "><option value="">All Departments</option></select>
+                            <select id="f-reexams-status" onchange="tableFilter('reexams','status', this.value)" class="ctl "><option value="">All Statuses</option><option value="Registered">Registered</option><option value="Marks Entered">Marks Entered</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select>
+                        </div>
+                        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-reexams" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="roll" onclick="tableSort('reexams','roll')">Roll No<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('reexams','name')">Student<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="subject" onclick="tableSort('reexams','subject')">Subject<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="attempt" onclick="tableSort('reexams','attempt')">Attempt<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="by" onclick="tableSort('reexams','by')">Registered By<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="on" onclick="tableSort('reexams','on')">Registered On<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="status" onclick="tableSort('reexams','status')">Status<span class="sort-ind text-primary"></span></th><th class="p-3">Remark</th><th class="p-3 text-right">Action</th></tr></thead>
+                            <tbody id="table-admin-reexams" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-reexams"></div>
+                    </div>
+                    </div>
+                </div>
+
+                <!-- TAB: CORRECTIONS -->
+                <div id="admin-tab-corrections" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Corrections after Publishing</h3>
+                            <p class="text-xs text-slate-500">Published marks are locked. Admins request a correction with a documented reason; only a Super Admin can approve it.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" id="q-corrections" oninput="tableSearch('corrections', this.value)" placeholder="Search roll, subject, reason..." class="w-full sm:w-64 ctl">
+                            <select id="f-corrections-status" onchange="tableFilter('corrections','status', this.value)" class="ctl "><option value="">All Statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-corrections" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="on" onclick="tableSort('corrections','on')">Requested<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="student" onclick="tableSort('corrections','student')">Student<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="subject" onclick="tableSort('corrections','subject')">Subject<span class="sort-ind text-primary"></span></th><th class="p-3">Change</th><th class="p-3">Reason</th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="by" onclick="tableSort('corrections','by')">Requested By<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="status" onclick="tableSort('corrections','status')">Status<span class="sort-ind text-primary"></span></th><th class="p-3 text-right">Action</th></tr></thead>
+                            <tbody id="table-admin-corrections" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-corrections"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: YEAR BACK -->
+                <div id="admin-tab-yearback" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Year Back Students</h3>
+                            <p class="text-xs text-slate-500">B.Tech has 4 years (8 semesters, 2 per year). A student who earns fewer than <strong>24</strong> credits in the two semesters of a year gets a Year Back, because credits of failed, absent or unfair-means subjects are lost. Only years with both semesters published are checked, and clearing a backlog in a re-exam gives the credits back.</p>
+                        </div>
+                    </div>
+                    <div class="toolbar toolbar-start">
+                        <input type="text" id="q-yearback" oninput="tableSearch('yearback', this.value)" placeholder="Search roll, name, subject..." class="w-full sm:w-64 ctl">
+                        <select id="f-yearback-dept" onchange="tableFilter('yearback','dept', this.value)" class="ctl"><option value="">All Departments</option></select>
+                        <select id="f-yearback-year" onchange="tableFilter('yearback','year', this.value)" class="ctl"><option value="">All Years</option><option value="1">Year 1 (Sem 1-2)</option><option value="2">Year 2 (Sem 3-4)</option><option value="3">Year 3 (Sem 5-6)</option><option value="4">Year 4 (Sem 7-8)</option></select>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-yearback" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="roll" onclick="tableSort('yearback','roll')">Roll No<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('yearback','name')">Student<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="dept" onclick="tableSort('yearback','dept')">Dept<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="year" onclick="tableSort('yearback','year')">Year<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="earned" onclick="tableSort('yearback','earned')">Credits Earned<span class="sort-ind text-primary"></span></th><th class="p-3 text-center cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="shortfall" onclick="tableSort('yearback','shortfall')">Short By<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="failed" onclick="tableSort('yearback','failed')">Failed Subjects<span class="sort-ind text-primary"></span></th><th class="p-3">Status</th><th class="p-3">Current</th></tr></thead>
+                            <tbody id="table-admin-yearback" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-yearback"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: ADMIN MANAGEMENT (Super Admin only) -->
+                <div id="admin-tab-admins" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Admin Account Management</h3>
+                            <p class="text-xs text-slate-500">Only a Super Admin can create or delete administrator accounts</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" id="q-users" oninput="tableSearch('users', this.value)" placeholder="Search username, name, email..." class="w-full sm:w-64 ctl">
+                            <select id="f-users-role" onchange="tableFilter('users','role', this.value)" class="ctl "><option value="">All Roles</option><option value="Super Admin">Super Admin</option><option value="Admin">Admin</option></select>
+                            <button onclick="openModal('modal-add-admin')" data-perm="manageAdmins" class="btn btn-primary"><i class="fa-solid fa-user-shield"></i> Add New Admin</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-users" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="username" onclick="tableSort('users','username')">Username<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="name" onclick="tableSort('users','name')">Full Name<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="email" onclick="tableSort('users','email')">Email Details<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="role" onclick="tableSort('users','role')">Role<span class="sort-ind text-primary"></span></th><th class="p-3 text-right">Actions</th></tr></thead>
+                            <tbody id="table-admin-users" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-users"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: AUDIT LOGS -->
+                <div id="admin-tab-logs" class="hidden space-y-4">
+                    <div class="toolbar">
+                        <div>
+                            <h3 class="font-bold text-slate-800">Audit Trail</h3>
+                            <p class="text-xs text-slate-500">Read-only. Every mark change is recorded with who, when, the old value and the new value.</p>
+                        </div>
+                        <button onclick="exportAuditCsv()" class="btn btn-success"><i class="fa-solid fa-download"></i> Export filtered CSV</button>
+                    </div>
+                    <div class="toolbar toolbar-start">
+                        <input type="text" id="q-logs" oninput="tableSearch('logs', this.value)" placeholder="Search action, roll, reason..." class="w-full sm:w-64 ctl">
+                        <select id="f-logs-user" onchange="tableFilter('logs','user', this.value)" class="ctl "><option value="">All Users</option></select>
+                        <select id="f-logs-entity" onchange="tableFilter('logs','entity', this.value)" class="ctl "><option value="">All Entities</option></select>
+                        <label class="text-xs text-slate-500 flex items-center gap-1">From <input type="date" oninput="tableFilter('logs','from',this.value)" class="ctl"></label>
+                        <label class="text-xs text-slate-500 flex items-center gap-1">To <input type="date" oninput="tableFilter('logs','to',this.value)" class="ctl"></label>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <div class="overflow-x-auto"><table id="tbl-logs" class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200"><tr><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="time" onclick="tableSort('logs','time')">Timestamp<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="user" onclick="tableSort('logs','user')">Admin User<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="action" onclick="tableSort('logs','action')">Action<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="entity" onclick="tableSort('logs','entity')">Entity / Key<span class="sort-ind text-primary"></span></th><th class="p-3 cursor-pointer select-none hover:text-primary whitespace-nowrap" data-sort="field" onclick="tableSort('logs','field')">Field<span class="sort-ind text-primary"></span></th><th class="p-3">Old Value</th><th class="p-3">New Value</th><th class="p-3">Reason</th></tr></thead>
+                            <tbody id="table-admin-logs" class="divide-y divide-slate-100"></tbody>
+                        </table></div>
+                        <div id="pager-logs"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL: ADD / EDIT STUDENT -->
+    <div id="modal-add-student" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-add-student')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-4" id="modal-student-title">Add New Student</h3>
+            <form id="form-student" onsubmit="saveStudent(event)" class="space-y-3">
+                <input type="hidden" id="student-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Roll Number</label>
+                    <input type="text" id="m-st-roll" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input type="text" id="m-st-name" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Father's Name</label>
+                    <input type="text" id="m-st-father" required class="ctl w-full">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label>
+                        <input type="date" id="m-st-dob" required class="ctl w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Gender</label>
+                        <select id="m-st-gender" required class="ctl w-full">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Course</label>
+                        <input type="text" id="m-st-course" placeholder="e.g. B.Tech / Diploma" required list="course-options" autocomplete="off" class="ctl w-full">
+                        <datalist id="course-options"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+                        <select id="m-st-dept" required class="ctl w-full">
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Current Semester</label>
+                    <select id="m-st-sem" required class="ctl w-full">
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Admission Session</label>
+                        <select id="m-st-session" required class="ctl w-full">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                        <select id="m-st-status" required class="ctl w-full">
+                            <option value="Active">Active</option>
+                            <option value="Graduated">Graduated</option>
+                            <option value="Detained">Detained</option>
+                            <option value="Dropped">Dropped</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-student')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT DEPARTMENT -->
+    <div id="modal-add-dept" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-add-dept')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-4" id="modal-dept-title">Add Department</h3>
+            <form id="form-dept" onsubmit="saveDepartment(event)" class="space-y-4">
+                <input type="hidden" id="dept-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dept Code</label>
+                    <input type="text" id="m-dept-code" placeholder="e.g. CSE" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dept Name</label>
+                    <input type="text" id="m-dept-name" placeholder="e.g. Computer Science Engineering" required class="ctl w-full">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-dept')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Department</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT SUBJECT -->
+    <div id="modal-add-subject" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-add-subject')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-4" id="modal-subject-title">Add Subject</h3>
+            <form id="form-subject" onsubmit="saveSubject(event)" class="space-y-4">
+                <input type="hidden" id="subject-edit-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Subject Code</label>
+                    <input type="text" id="m-sub-code" placeholder="e.g. CS101" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Subject Name</label>
+                    <input type="text" id="m-sub-name" placeholder="e.g. Data Structures" required class="ctl w-full">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+                        <select id="m-sub-dept" required class="ctl w-full"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                        <select id="m-sub-sem" required class="ctl w-full">
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                            <option value="7">7</option><option value="8">8</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+                    <select id="m-sub-type" class="ctl w-full">
+                        <option value="Theory">Theory</option>
+                        <option value="Practical">Practical</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Credits</label>
+                        <input type="number" id="m-sub-credits" value="4" min="1" required class="ctl w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Max Int</label>
+                        <input type="number" id="m-sub-max-int" value="30" required class="ctl w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Max Ext</label>
+                        <input type="number" id="m-sub-max-ext" value="70" required class="ctl w-full">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-subject')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE ADMIN -->
+    <div id="modal-add-admin" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-add-admin')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-4">Create Admin Account</h3>
+            <form id="form-admin-user" onsubmit="saveAdminUser(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                    <input type="text" id="m-admin-username" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input type="text" id="m-admin-fullname" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Details</label>
+                    <input type="email" id="m-admin-email" placeholder="admin@iert.ac.in" required class="ctl w-full">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="m-admin-password" required class="ctl w-full">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-admin')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+        <!-- MODAL: BULK CSV RESULT UPLOAD -->
+    <div id="modal-bulk-upload" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-bulk-upload')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-2">Bulk Upload Student / Result Data (CSV)</h3>
+            <p class="text-xs text-slate-500 mb-4">Format: <code>RollNo, SubjectCode, Semester, InternalMarks, ExternalMarks[, Attempt][, Code]</code>. Attempt defaults to 1. Code can be AB, WH or UFM (marks are then ignored). The semester must match the subject. Rows are saved as <strong>Draft</strong> and still need verification.</p>
+            
+            <div class="space-y-4">
+                <input type="file" id="csv-file-input" accept=".csv" class="ctl w-full">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-bulk-upload')" class="btn btn-ghost">Cancel</button>
+                    <button type="button" onclick="processCSVUpload()" class="btn btn-success">Upload & Process</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BULK CSV SUBJECT UPLOAD -->
+    <div id="modal-bulk-subject-upload" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-bulk-subject-upload')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-2">Bulk Upload Subjects Data (CSV)</h3>
+            <p class="text-xs text-slate-500 mb-4">Upload a CSV file containing format: <code>Code, Name, DeptCode, Semester, Credits, MaxInt, MaxExt</code> (optional 8th column: Theory or Practical)</p>
+            
+            <div class="space-y-4">
+                <input type="file" id="csv-subject-file-input" accept=".csv" class="ctl w-full">
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-bulk-subject-upload')" class="btn btn-ghost">Cancel</button>
+                    <button type="button" onclick="processSubjectCSVUpload()" class="btn btn-success">Upload & Process</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD SINGLE RESULT -->
+    <div id="modal-single-result" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-single-result')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-4">Add Single Student Result <span class="text-xs font-normal text-amber-700">(saved as Draft)</span></h3>
+            <form id="form-single-result" onsubmit="saveSingleResult(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Roll Number</label>
+                    <input type="text" id="m-sr-roll" oninput="loadSingleResultSubjects()" required placeholder="Enter Roll Number..." class="ctl w-full">
+                    <div id="m-sr-info" class="text-xs mt-1 font-medium"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                        <select id="m-sr-sem" onchange="loadSingleResultSubjects()" required class="ctl w-full"><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option><option value="7">Semester 7</option><option value="8">Semester 8</option></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Attempt</label>
+                        <select id="m-sr-attempt" onchange="loadSingleResultSubjects()" required class="ctl w-full"><option value="1">Attempt 1 (Regular)</option></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+                    <select id="m-sr-subject" onchange="updateSingleResultMarks()" required class="ctl w-full"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Internal Marks <span id="m-sr-max-int" class="normal-case font-normal text-slate-400"></span></label>
+                        <input type="number" id="m-sr-internal" min="0" class="ctl w-full disabled:bg-slate-100">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">External Marks <span id="m-sr-max-ext" class="normal-case font-normal text-slate-400"></span></label>
+                        <input type="number" id="m-sr-external" min="0" class="ctl w-full disabled:bg-slate-100">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Special Code</label>
+                    <select id="m-sr-code" onchange="singleCodeChanged()" class="ctl w-full"><option value="">— (enter marks)</option><option value="AB">AB - Absent</option><option value="WH">WH - Withheld</option><option value="UFM">UFM - Unfair Means</option></select>
+                </div>
+                <div id="m-sr-note" class="text-xs text-slate-600"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-single-result')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" id="m-sr-submit" class="btn btn-primary">Save Draft</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CORRECTION AFTER PUBLISHING -->
+    <div id="modal-correction" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-correction')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-1" id="corr-title">Request Correction</h3>
+            <p id="corr-mode-note" class="text-xs text-slate-500 mb-3"></p>
+            <div id="corr-info" class="text-sm bg-slate-50 border border-slate-200 rounded p-3 mb-3"></div>
+            <form id="form-correction" onsubmit="submitCorrection(event)" class="space-y-3">
+                <input type="hidden" id="corr-result-id">
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">New Internal</label><input type="number" id="corr-internal" min="0" class="ctl w-full disabled:bg-slate-100"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">New External</label><input type="number" id="corr-external" min="0" class="ctl w-full disabled:bg-slate-100"></div>
+                </div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Or Special Code</label><select id="corr-code" onchange="corrCodeChanged()" class="ctl w-full"><option value="">— (enter marks)</option><option value="AB">AB - Absent</option><option value="WH">WH - Withheld</option><option value="UFM">UFM - Unfair Means</option></select></div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Documented Reason <span class="normal-case font-normal text-slate-400">(min 10 characters)</span></label>
+                    <textarea id="corr-reason" rows="3" required placeholder="e.g. Answer sheet rechecked on 12 Oct, external marks were mis-totalled" class="ctl w-full"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-correction')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" id="corr-submit" class="btn btn-warn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: GENERIC REASON PROMPT -->
+    <div id="modal-reason" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+            <button onclick="closeModal('modal-reason')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-1" id="reason-title">Reason</h3>
+            <p id="reason-desc" class="text-sm text-slate-600 mb-3"></p>
+            <form id="form-reason" onsubmit="submitReason(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Reason / Remark <span id="reason-min" class="normal-case font-normal text-slate-400"></span></label>
+                    <textarea id="reason-text" rows="3" class="ctl w-full"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-reason')" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: RESULT HISTORY -->
+    <div id="modal-history" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl p-6 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-history')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="font-bold text-lg text-slate-800 mb-3" id="history-title">History</h3>
+            <div class="overflow-x-auto"><table class="w-full text-left">
+                <thead><tr class="bg-slate-50 text-slate-600 text-xs border-b"><th class="p-2">Time</th><th class="p-2">Who</th><th class="p-2">Action</th><th class="p-2">Old &rarr; New</th><th class="p-2">Reason</th></tr></thead>
+                <tbody id="history-body"></tbody>
+            </table></div>
+        </div>
+    </div>
+
+    <script src="javascript.js"></script>
+</body>
+</html>

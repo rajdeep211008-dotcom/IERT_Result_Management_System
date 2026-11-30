@@ -1,0 +1,18 @@
+{
+  "name": "iert-result-server",
+  "version": "1.0.0",
+  "description": "Local server for the I.E.R.T Result Management System (Node.js + MySQL)",
+  "main": "src/index.js",
+  "scripts": {
+    "init": "node scripts/init-env.js",
+    "start": "node src/index.js",
+    "set-demo-passwords": "node scripts/set-demo-passwords.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "mysql2": "^3.9.0"
+  }
+}
